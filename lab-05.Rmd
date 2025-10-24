@@ -1,6 +1,6 @@
 ---
 title: "Lab 06 - Take a sad plot and make it better"
-author: "User1, User2, User3 and User4 - Team Name"
+author: "Adi Hirasaki - 4677"
 date: "`r Sys.Date()`"
 output: html_document
 ---
@@ -23,9 +23,7 @@ knitr::include_graphics("img/Speaking-the-world.jpg")
 
 _Write your comments about image 1 below_
 
-
-
-
+Not proportional. Also ugly
 
 ## Image 2
 
@@ -35,8 +33,7 @@ knitr::include_graphics("img/rose-pop-density-total-area-bw.jpg")
 
 _Write your comments about image 2 below_
 
-
-
+I have no idea what this is saying due to the varying radii of the different sections. Why are we using a pie chart to compare population density or total area? Pie charts should be used for percentages.
 
 ## Image 3
 
@@ -46,8 +43,7 @@ knitr::include_graphics("img/life-expectancy-rule-of-law.png")
 
 _Write your comments about image 3 below_
 
-
-
+Very difficult to read. I don't know what any given dot's country is, and I also don't know if the rule of law gets stricter or looser as we go from L->R, or if that is even how the "rule of law" is quantified. Life expectancy also has no markers so I don't know its scale.
 
 ## Image 4
 
@@ -57,28 +53,29 @@ knitr::include_graphics("img/global-income-dist.PNG")
 
 _Write your comments about image 4 below_
 
-
-
-
+I don't even know how to begin comprehending this graph. This should have been a whole bunch of separate graphs for each region/country, for one. Also, what counts as a "developed country"? The x-axis also has a relatively manipulative scale that is incredibly inconsistent.
 
 # Exercises
 
 ```{r load-data-staff, message=FALSE, eval=TRUE}
 staff <- read_csv("data/instructional-staff.csv")
+staff
 ```
 
 
 ## Exercise 1
 
-What is the difference between *wide format* data and *long format* data?
+_What is the difference between *wide format* data and *long format* data?_
 
+Wide format data has more columns and long format data has more rows.
 
-Is the format `staff` data *wide* or *long*?
+_Is the format `staff` data *wide* or *long*?_
 
+Wide.
 
-How many observations are there in the data set?
+_How many observations are there in the data set?_
 
-
+55.
 
 
 ## Exercise 2
@@ -86,22 +83,26 @@ How many observations are there in the data set?
 ```{r pivoting}
 ## Uncomment and complete the following code
 
-#staff_long <- ___ %>%
-#  ___(
-#    cols = ____, 
-#    names_to = "_____",
-#    values_to = "percent"
-#    )
-
+staff_long <- staff |>
+  pivot_longer(
+    cols = 2:12, 
+    names_to = "year",
+    values_to = "percent"
+    )
+staff_long
 ```
 
+staff_long now has 55 rows and 3 columns, as compared to staff which had 5 rows and 12 columns.
 
 ## Exercise 3
 
 ```{r dot-plot}
 # Write your code for Exercise 3 here
-
-
+ggplot(data = staff_long,
+       mapping = aes(x = year, 
+                     y = percent, 
+                     colour = faculty_type)) +
+  geom_point()
 
 ```
 
@@ -109,8 +110,12 @@ How many observations are there in the data set?
 
 ```{r bad-line-plot}
 # Write your code for Exercise 4 here
-
-
+ggplot(data = staff_long,
+       mapping = aes(x = year, 
+                     y = percent, 
+                     group = faculty_type,
+                     colour = faculty_type)) +
+  geom_line()
 
 ```
 
@@ -119,15 +124,21 @@ How many observations are there in the data set?
 ```{r mutate-year}
 ## Uncomment and complete the following code
 
-#staff_long <- staff_long %>%
-#  mutate(year = ______(year))
+staff_long <- staff_long %>%
+  mutate(year = as.integer(year))
+
 ```
 
 
 ```{r working-line-plot}
 # Write your code for Exercise 5 here
 
-
+ggplot(data = staff_long,
+       mapping = aes(x = year, 
+                     y = percent, 
+                     group = faculty_type,
+                     colour = faculty_type)) +
+  geom_line()
 
 ```
 
@@ -136,8 +147,19 @@ How many observations are there in the data set?
 ```{r better-line-plot}
 # Write your code for Exercise 6 here
 
-
-
+ggplot(data = staff_long,
+       mapping = aes(x = year, 
+                     y = percent, 
+                     group = faculty_type,
+                     colour = faculty_type)) +
+  geom_line() +
+  labs(
+    x = "Year",
+    y = "% of All Faculty",
+    colour = "Type",
+    title = "Faculty Type over Time",
+    subtitle = "Source: AAUP"
+  )
 
 ```
 
@@ -145,18 +167,29 @@ How many observations are there in the data set?
 
 _Write below your ideas for adapting the line plot_
 
-* Idea 1
-* Idea 2
-* Idea 3
-* ...
-
+* Make other types similar colours and part-time faculty a contrasting colour to make it stand out.
+* Change in % over time variable
 
 ## Exercise 8
 
 ```{r implement-Ex7}
 # Write your code for Exercise 8 here
 
-
+ggplot(data = staff_long,
+       mapping = aes(x = year, 
+                     y = percent, 
+                     group = faculty_type,
+                     colour = faculty_type)) +
+  geom_line() +
+  labs(
+    x = "Year",
+    y = "% of All Faculty",
+    colour = "Type",
+    title = "Faculty Type over Time",
+    subtitle = "Source: AAUP"
+  ) +
+  scale_color_manual(values=c("indianred1", "firebrick1", "firebrick3", "firebrick4", "dodgerblue2"))
 
 ```
 
+I found it difficult to know what to pay attention to in the original plot. So, I changed the colors of the different types of faculty in order to make them distinguished from each other but keep the ones we don't want ot focus on similar to each other so that our focus type stands out.
